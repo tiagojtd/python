@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h5 class="m-0">{{ 'Editar Emitente' if emitente else 'Novo Emitente' }}</h5>
+    </div>
+    <div class="card-body">
+      <form action="/emitentes/salvar" method="post">
+        {% if emitente %}
+          <input type="hidden" name="id" value="{{ emitente.EMI_CODIGO }}">
+        {% endif %}
+
+        <div class="mb-3">
+          <label class="form-label">Razão Social</label>
+          <input type="text" name="EMI_RAZAO" class="form-control" required value="{{ emitente.EMI_RAZAO if emitente else '' }}">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Nome Fantasia</label>
+          <input type="text" name="EMI_FANTASIA" class="form-control" value="{{ emitente.EMI_FANTASIA if emitente else '' }}">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Login OS</label>
+          <input type="text" id="EMI_COL_OS_LOGIN" name="EMI_COL_OS_LOGIN" class="form-control" value="{{ emitente.EMI_COL_OS_LOGIN if emitente else '' }}">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Senha OS</label>
+          <input type="password" name="EMI_COL_OS_SENHA" class="form-control" value="{{ emitente.EMI_COL_OS_SENHA if emitente else '' }}">
+        </div>
+
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="EMI_COL_OS_LIBERADO" name="EMI_COL_OS_LIBERADO" value="1" {% if emitente and emitente.EMI_COL_OS_LIBERADO %}checked{% endif %}>
+          <label class="form-check-label" for="EMI_COL_OS_LIBERADO">OS Liberado?</label>
+        </div>
+
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="EMI_COL_TECNICO" name="EMI_COL_TECNICO" value="1" {% if emitente and emitente.EMI_COL_TECNICO %}checked{% endif %}>
+          <label class="form-check-label" for="EMI_COL_TECNICO">É Técnico?</label>
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary">Salvar</button>
+          <a href="/emitentes" class="btn btn-secondary ms-2">Cancelar</a>
+          {% if emitente %}
+            <a href="/tecnicos/novo?emitente_id={{ emitente.EMI_CODIGO }}" class="btn btn-secondary ms-2">Adicionar Nível Técnico</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById("EMI_COL_OS_LOGIN")?.addEventListener("blur", async function() {
+  const login = this.value;
+  if (!login) return;
+  const res = await fetch(`/emitentes/validar-login/${encodeURIComponent(login)}`);
+  const data = await res.json();
+  if (data.exists) {
+    alert("Já existe um Emitente com este login!");
+    this.focus();
+  }
+});
+</script>
+{% endblock %}

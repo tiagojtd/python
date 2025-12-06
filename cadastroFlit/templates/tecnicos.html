@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between bg-primary text-white">
+    <h5 class="m-0">Técnicos - Dados Auxiliares</h5>
+    <a href="/tecnicos/novo" class="btn btn-light btn-sm">Novo Técnico</a>
+  </div>
+  <div class="card-body">
+    <table class="table table-striped">
+      <thead class="table-dark">
+        <tr><th>Grupo (OS)</th><th>Técnico</th><th>Nível</th><th>Projeto</th><th>Ações</th></tr>
+      </thead>
+      <tbody>
+        {% for reg in registros %}
+        <tr>
+          <td>
+            {% if reg.OSPU_OSP_ID == 1 %}MANUTENÇÃO ATIVA{% elif reg.OSPU_OSP_ID == 2 %}PENDÊNCIAS PABLO{% else %}{{ reg.OSPU_OSP_ID }}{% endif %}
+          </td>
+          <td>{{ emitentes.get(reg.OSPU_TECNICO, 'Não encontrado') }}</td>
+          <td>
+            {% if reg.OSPU_TECNICO_NIVEL == 1 %}ADMINISTRADOR{% elif reg.OSPU_TECNICO_NIVEL == 2 %}GERENTE{% elif reg.OSPU_TECNICO_NIVEL == 3 %}PÚBLICO{% else %}{{ reg.OSPU_TECNICO_NIVEL }}{% endif %}
+          </td>
+          <td>{% if reg.OSPU_TECNICO_PROJETO_PADRAO == 1 %}PADRÃO{% else %}{{ reg.OSPU_TECNICO_PROJETO_PADRAO }}{% endif %}</td>
+          <td>
+            <a href="/tecnicos/{{ reg.OSPU_OSP_ID }}/{{ reg.OSPU_TECNICO }}/editar" class="btn btn-sm btn-primary">Editar</a>
+            <a href="/tecnicos/{{ reg.OSPU_OSP_ID }}/{{ reg.OSPU_TECNICO }}/excluir" class="btn btn-sm btn-danger" onclick="return confirm('Excluir?')">Excluir</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-primary text-white">
+    <h5 class="m-0">{{ 'Editar Técnico' if registro else 'Novo Técnico' }}</h5>
+  </div>
+  <div class="card-body">
+    <form method="post" action="/tecnicos/salvar">
+      {% if registro and registro.OSPU_OSP_ID and registro.OSPU_TECNICO %}
+        <input type="hidden" name="id" value="{{ registro.OSPU_OSP_ID }}|{{ registro.OSPU_TECNICO }}">
+      {% endif %}
+      {% if registro %}
+        <input type="hidden" name="pk_osp_id" value="{{ registro.OSPU_OSP_ID }}">
+        <input type="hidden" name="pk_tecnico" value="{{ registro.OSPU_TECNICO }}">
+      {% endif %}
+
+
+      <div class="mb-3">
+        <label class="form-label">Grupo (OS)</label>
+        <select name="OSPU_OSP_ID" class="form-select" required>
+          <option value="1" {% if registro and registro.OSPU_OSP_ID==1 %}selected{% endif %}>1 - MANUTENÇÃO ATIVA</option>
+          <option value="2" {% if registro and registro.OSPU_OSP_ID==2 %}selected{% endif %}>2 - PENDÊNCIAS PABLO</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Técnico (Emitente)</label>
+        <select name="OSPU_TECNICO" class="form-select" required>
+          <option value="">Selecione...</option>
+          {% for codigo, nome in emitentes.items() %}
+            <option value="{{ codigo }}" {% if registro and registro.OSPU_TECNICO==codigo %}selected{% endif %}>{{ codigo }} - {{ nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Nível</label>
+        <select name="OSPU_TECNICO_NIVEL" class="form-select" required>
+          <option value="1" {% if registro and registro.OSPU_TECNICO_NIVEL==1 %}selected{% endif %}>ADMINISTRADOR</option>
+          <option value="2" {% if registro and registro.OSPU_TECNICO_NIVEL==2 %}selected{% endif %}>GERENTE</option>
+          <option value="3" {% if registro and registro.OSPU_TECNICO_NIVEL==3 %}selected{% endif %}>PUBLICO</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Projeto Padrão</label>
+        <select name="OSPU_TECNICO_PROJETO_PADRAO" class="form-select" required>
+          <option value="1" {% if not registro or registro.OSPU_TECNICO_PROJETO_PADRAO==1 %}selected{% endif %}>PADRÃO</option>
+        </select>
+      </div>
+
+      <div>
+        <button class="btn btn-success">Salvar</button>
+        <a href="/tecnicos" class="btn btn-secondary ms-2">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
